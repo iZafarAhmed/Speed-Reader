@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Reader - Read at 200 WPM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .input-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .input-section h2 {
+            margin-bottom: 15px;
+            color: #555;
+            font-size: 1.3em;
+        }
+
+        #textInput {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        #textInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .controls {
+            padding: 30px;
+            background: white;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f8f9fa;
+            padding: 15px 25px;
+            border-radius: 10px;
+        }
+
+        .speed-control label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        #speedSlider {
+            width: 150px;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #ddd;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        #speedSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        #speedSlider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        #speedSlider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        #speedValue {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #playBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #playBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #pauseBtn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        #pauseBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        #resetBtn {
+            background: #6c757d;
+            color: white;
+        }
+
+        #resetBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .reader-section {
+            padding: 40px;
+            background: white;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #wordDisplay {
+            font-size: 48px;
+            font-weight: 700;
+            color: #333;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            transition: opacity 0.1s;
+        }
+
+        #wordDisplay.empty {
+            color: #ccc;
+            font-weight: 400;
+            font-size: 24px;
+        }
+
+        .progress-section {
+            width: 100%;
+            padding: 0 40px 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px 40px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .sample-text-btn {
+            background: #28a745;
+            color: white;
+            padding: 8px 20px;
+            font-size: 14px;
+        }
+
+        .sample-text-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            #wordDisplay {
+                font-size: 36px;
+            }
+
+            .controls {
+                padding: 20px;
+            }
+
+            .speed-control {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #wordDisplay {
+                font-size: 28px;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Speed Reader</h1>
+            <p>Master the art of speed reading with RSVP technology</p>
+        </header>
+
+        <section class="input-section">
+            <h2>📝 Enter Your Text</h2>
+            <textarea id="textInput" placeholder="Paste or type your text here... Try clicking 'Load Sample Text' to get started!"></textarea>
+            <button class="sample-text-btn" onclick="loadSampleText()">📚 Load Sample Text</button>
+        </section>
+
+        <section class="controls">
+            <div class="speed-control">
+                <label for="speedSlider">Speed:</label>
+                <input type="range" id="speedSlider" min="100" max="600" value="200" step="25">
+                <span id="speedValue">200</span>
+                <span>WPM</span>
+            </div>
+
+            <div class="button-group">
+                <button id="playBtn" onclick="startReading()">
+                    <span>▶</span> Play
+                </button>
+                <button id="pauseBtn" onclick="pauseReading()" disabled>
+                    <span>⏸</span> Pause
+                </button>
+                <button id="resetBtn" onclick="resetReading()">
+                    <span>↺</span> Reset
+                </button>
+            </div>
+        </section>
+
+        <section class="reader-section">
+            <div id="wordDisplay" class="empty">Click Play to start reading</div>
+        </section>
+
+        <section class="progress-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text">
+                <span id="currentWord">0</span> / <span id="totalWords">0</span> words 
+                (<span id="progressPercent">0</span>% complete)
+            </div>
+        </section>
+
+        <section class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="timeElapsed">0:00</div>
+                <div class="stat-label">Time Elapsed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="timeRemaining">0:00</div>
+                <div class="stat-label">Time Remaining</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="wordsRead">0</div>
+                <div class="stat-label">Words Read</div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // State management
+        let words = [];
+        let currentWordIndex = 0;
+        let isPlaying = false;
+        let intervalId = null;
+        let startTime = null;
+        let pausedTime = 0;
+
+        // DOM elements
+        const textInput = document.getElementById('textInput');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        const playBtn = document.getElementById('playBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const wordDisplay = document.getElementById('wordDisplay');
+        const progressFill = document.getElementById('progressFill');
+        const currentWordSpan = document.getElementById('currentWord');
+        const totalWordsSpan = document.getElementById('totalWords');
+        const progressPercentSpan = document.getElementById('progressPercent');
+        const timeElapsedSpan = document.getElementById('timeElapsed');
+        const timeRemainingSpan = document.getElementById('timeRemaining');
+        const wordsReadSpan = document.getElementById('wordsRead');
+
+        // Speed slider event
+        speedSlider.addEventListener('input', (e) => {
+            speedValue.textContent = e.target.value;
+            if (isPlaying) {
+                pauseReading();
+                startReading();
+            }
+        });
+
+        // Text input event
+        textInput.addEventListener('input', () => {
+            if (!isPlaying) {
+                parseText();
+            }
+        });
+
+        // Parse text into words
+        function parseText() {
+            const text = textInput.value.trim();
+            if (text) {
+                // Split by whitespace and filter out empty strings
+                words = text.split(/\s+/).filter(word => word.length > 0);
+                totalWordsSpan.textContent = words.length;
+                updateProgress();
+            } else {
+                words = [];
+                totalWordsSpan.textContent = '0';
+                resetReading();
+            }
+        }
+
+        // Load sample text
+        function loadSampleText() {
+            const sampleText = `The rapid serial visual presentation (RSVP) method is a powerful technique for increasing reading speed. By displaying words one at a time in the same location, your eyes don't need to move across the page, eliminating the time spent on saccades. This allows your brain to focus purely on comprehension.
+
+            Speed reading isn't just about moving your eyes faster—it's about training your brain to process information more efficiently. With consistent practice, most people can double or even triple their reading speed while maintaining comprehension.
+
+            The key is to start slow and gradually increase your reading pace. At 200 words per minute, you're reading at a comfortable pace that's slightly faster than the average adult reading speed. As you become more comfortable, you can increase the speed to 300, 400, or even 600 words per minute.
+
+            Remember to take breaks and avoid eye strain. The goal is sustainable improvement, not immediate perfection. Happy reading!`;
+            
+            textInput.value = sampleText;
+            parseText();
+        }
+
+        // Start reading
+        function startReading() {
+            if (words.length === 0) {
+                alert('Please enter some text to read!');
+                return;
+            }
+
+            isPlaying = true;
+            playBtn.disabled = true;
+            pauseBtn.disabled = false;
+            textInput.disabled = true;
+            wordDisplay.classList.remove('empty');
+
+            if (!startTime) {
+                startTime = Date.now() - pausedTime;
+            }
+
+            const wpm = parseInt(speedSlider.value);
+            const interval = 60000 / wpm; // milliseconds per word
+
+            intervalId = setInterval(() => {
+                if (currentWordIndex < words.length) {
+                    displayWord(words[currentWordIndex]);
+                    currentWordIndex++;
+                    updateProgress();
+                    updateStats();
+                } else {
+                    // Reading complete
+                    pauseReading();
+                    wordDisplay.textContent = '✅ Reading Complete!';
+                    wordDisplay.style.color = '#28a745';
+                    setTimeout(() => {
+                        wordDisplay.style.color = '#333';
+                        resetReading();
+                    }, 3000);
+                }
+            }, interval);
+        }
+
+        // Pause reading
+        function pauseReading() {
+            isPlaying = false;
+            playBtn.disabled = false;
+            pauseBtn.disabled = true;
+            
+            if (intervalId) {
+                clearInterval(intervalId);
+                intervalId = null;
+                pausedTime = Date.now() - startTime;
+            }
+        }
+
+        // Reset reading
+        function resetReading() {
+            pauseReading();
+            currentWordIndex = 0;
+            startTime = null;
+            pausedTime = 0;
+            wordDisplay.textContent = 'Click Play to start reading';
+            wordDisplay.classList.add('empty');
+            textInput.disabled = false;
+            updateProgress();
+            updateStats();
+        }
+
+        // Display a single word
+        function displayWord(word) {
+            // Add subtle fade effect
+            wordDisplay.style.opacity = '0';
+            setTimeout(() => {
+                wordDisplay.textContent = word;
+                wordDisplay.style.opacity = '1';
+            }, 50);
+        }
+
+        // Update progress bar and stats
+        function updateProgress() {
+            const progress = words.length > 0 ? (currentWordIndex / words.length) * 100 : 0;
+            progressFill.style.width = `${progress}%`;
+            currentWordSpan.textContent = currentWordIndex;
+            progressPercentSpan.textContent = Math.round(progress);
+            wordsReadSpan.textContent = currentWordIndex;
+        }
+
+        // Update time statistics
+        function updateStats() {
+            if (!startTime) return;
+
+            const elapsed = Date.now() - startTime;
+            const elapsedMinutes = Math.floor(elapsed / 60000);
+            const elapsedSeconds = Math.floor((elapsed % 60000) / 1000);
+            timeElapsedSpan.textContent = `${elapsedMinutes}:${elapsedSeconds.toString().padStart(2, '0')}`;
+
+            if (words.length > 0 && currentWordIndex > 0) {
+                const wordsPerMinute = parseInt(speedSlider.value);
+                const remainingWords = words.length - currentWordIndex;
+                const remainingMs = (remainingWords / wordsPerMinute) * 60000;
+                const remainingMinutes = Math.floor(remainingMs / 60000);
+                const remainingSeconds = Math.floor((remainingMs % 60000) / 1000);
+                timeRemainingSpan.textContent = `${remainingMinutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+            } else {
+                timeRemainingSpan.textContent = '0:00';
+            }
+        }
+
+        // Initialize
+        parseText();
+    </script>
+</body>
+</html>
